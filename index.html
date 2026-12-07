@@ -22,24 +22,26 @@ button:disabled{opacity:.45}
 <div class="row"><span>Launch contract</span><span class="mono">0x9c73d179b2911e89a4edc47cfd78765990bc6761</span></div>
 <div class="row"><span>Token address after launch</span><span class="mono">0x01442ca60f3df1c0bdb63f4b670bc0e8afaadc41</span></div>
 <button id="btn">Connect &amp; Launch BlindCat</button>
-<p id="status">Open this page inside your wallet's browser (OKX DApp browser).</p>
+<p id="status">Ye page OKX Wallet ke andar wale browser (Discover) me kholo.</p>
 <p class="warn">Before you confirm in OKX, check: To = 0x9c73...6761 and Amount = 0 HYPE. Nothing else.</p>
 </div>
 <script>
 const TO="0x9c73d179b2911e89a4edc47cfd78765990bc6761";
 const DATA="0x8bb6bfea000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000024000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000027100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007eef68865263db8eef4b46432744f9a874b9d1a5a113f495161d2317377f4b7f0000000000000000000000000000000000000000000000000000000000000008426c696e644361740000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004424341540000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000747b226465736372697074696f6e223a22426c696e64436174222c22696d616765223a22697066733a2f2f6261666b7265696736667a6133377035616a676d66777a61656c756664337064676375717a37727764667a3661746737346f6a636f7a7568327871222c2274776974746572223a22227d000000000000000000000000";
 const btn=document.getElementById('btn'), st=document.getElementById('status');
+const prov = window.okxwallet || window.ethereum;
 btn.onclick=async()=>{
-  if(!window.ethereum){st.textContent="No wallet found here. Open this page inside OKX Wallet's DApp browser.";return;}
+  const p = window.okxwallet || window.ethereum;
+  if(!p){st.textContent="Wallet nahi mila. Ye page OKX Wallet ke andar wale browser (Discover) me kholo, Chrome/WhatsApp me nahi khulega.";return;}
   try{
-    btn.disabled=true; st.textContent="Connecting wallet...";
-    const accs=await ethereum.request({method:'eth_requestAccounts'});
-    try{ await ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x1863d'}]}); }
-    catch(e){ await ethereum.request({method:'wallet_addEthereumChain',params:[{chainId:'0x1863d',chainName:'Elysium',nativeCurrency:{name:'HYPE',symbol:'HYPE',decimals:18},rpcUrls:['https://rpc.elysium.kinetiq.xyz'],blockExplorerUrls:['https://elysium.kinetiq.xyz']}]); }
-    st.textContent="Confirm the launch in your wallet: To must be the launch contract, Amount 0.";
-    const hash=await ethereum.request({method:'eth_sendTransaction',params:[{from:accs[0],to:TO,value:'0x0',data:DATA}]});
-    st.textContent="Launched! Transaction: "+hash;
+    btn.disabled=true; st.textContent="Wallet connect ho raha he...";
+    const accs=await p.request({method:'eth_requestAccounts'});
+    try{ await p.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x1863d'}]}); }
+    catch(e){ await p.request({method:'wallet_addEthereumChain',params:[{chainId:'0x1863d',chainName:'Elysium',nativeCurrency:{name:'HYPE',symbol:'HYPE',decimals:18},rpcUrls:['https://rpc.elysium.kinetiq.xyz'],blockExplorerUrls:['https://elysium.kinetiq.xyz']}]}); }
+    st.textContent="Ab OKX me Confirm karo: To = 0x9c73...6761, Amount = 0.";
+    const hash=await p.request({method:'eth_sendTransaction',params:[{from:accs[0],to:TO,value:'0x0',data:DATA}]});
+    st.textContent="LAUNCH HO GAYA! Transaction: "+hash;
     btn.textContent="Launched \u2705";
-  }catch(e){ st.textContent="Stopped: "+(e.message||e); btn.disabled=false; }
+  }catch(e){ st.textContent="Ruk gaya: "+(e.message||e); btn.disabled=false; }
 };
 </script></body></html>
